@@ -1,0 +1,9 @@
+---
+import fotos from "../datos/fotos.json";
+import { planta } from "../motor/plantas";
+import { ruta } from "../rutas";
+interface Props { id: string; medidas: string; pronto?: boolean }
+const { id, medidas, pronto = false } = Astro.props;
+const f = (fotos as Record<string, { w: number; h: number }>)[id]!;
+---
+<img src={ruta(`fotos/${id}-420.webp`)} srcset={`${ruta(`fotos/${id}-420.webp`)} 420w, ${ruta(`fotos/${id}.webp`)} ${f.w}w`} sizes={medidas} width={f.w} height={f.h} alt={`Foto de ${planta(id)!.nombre.toLowerCase()}`} loading={pronto ? "eager" : "lazy"} decoding="async" />

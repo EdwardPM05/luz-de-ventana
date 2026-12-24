@@ -1,7 +1,6 @@
-import { agregar, cambiar, ENVIO_GRATIS, leerCarrito, MAXIMO, precioLinea, resumen, totales, type Linea } from "../motor/carrito";
-import { dibujar } from "../motor/dibujo";
+import { agregar, cambiar, leerCarrito, MAXIMO, precioLinea, resumen, totales, type Linea } from "../motor/carrito";
 import { maceta, planta, type MacetaId } from "../motor/plantas";
-import { rutaPlanta } from "../rutas";
+import { ruta, rutaPlanta } from "../rutas";
 
 const CLAVE = "luz-de-ventana:carrito";
 const $ = <E extends Element = HTMLElement>(s: string) => document.querySelector<E>(s)!;
@@ -23,14 +22,14 @@ function pintar() {
     ? `<ul>${lineas
         .map((l, i) => {
           const p = planta(l.planta)!;
-          return `<li><a href="${rutaPlanta(p.id)}">${dibujar(p, l.maceta)}</a><div><b>${p.nombre}</b><small>${maceta(l.maceta)!.nombre}</small>
+          return `<li><a href="${rutaPlanta(p.id)}"><img src="${ruta(`fotos/${p.id}-420.webp`)}" alt="" /></a><div><b>${p.nombre}</b><small>${maceta(l.maceta)!.nombre}</small>
             <span class="cantidad"><button type="button" data-i="${i}" data-d="-1" aria-label="${l.cant === 1 ? "Quitar" : "Una menos"}: ${p.nombre}">−</button><output>${l.cant}</output><button type="button" data-i="${i}" data-d="1" ${l.cant >= MAXIMO ? "disabled" : ""} aria-label="Una más: ${p.nombre}">+</button></span></div><strong>${soles(precioLinea(l))}</strong></li>`;
         })
         .join("")}</ul>
       <dl><div><dt>Plantas y macetas</dt><dd>${soles(t.subtotal)}</dd></div><div><dt>Envío</dt><dd>${t.envio ? soles(t.envio) : "Gratis"}</dd></div><div class="total"><dt>Total</dt><dd>${soles(t.total)}</dd></div></dl>
-      ${t.faltaParaGratis ? `<p>Con ${soles(t.faltaParaGratis)} más, el envío es gratis (desde ${soles(ENVIO_GRATIS)}).</p>` : ""}
-      <button type="button" class="fuerte" data-copiar>Copiar el pedido</button><p class="chico">Es una tienda de muestra: no hay pago. El texto queda listo para pegarlo en un chat.</p>`
-    : `<p>Todavía no eliges ninguna planta.</p>`;
+      ${t.faltaParaGratis ? `<p class="chico">Faltan ${soles(t.faltaParaGratis)} para el envío gratis</p>` : ""}
+      <button type="button" class="fuerte" data-copiar>Copiar el pedido</button><p class="chico">Tienda de muestra, sin pago</p>`
+    : `<p>Tu carrito está vacío</p>`;
 }
 
 function poner(l: Linea[]) {
@@ -54,7 +53,7 @@ export function avisar(texto: string) {
 
 export function alCarrito(id: string, tiesto: MacetaId = "vivero") {
   poner(agregar(leer(), { planta: id, maceta: tiesto, cant: 1 }));
-  avisar(`${planta(id)!.nombre} está en tu carrito.`);
+  avisar(`${planta(id)!.nombre} en tu carrito`);
 }
 
 document.addEventListener("click", async (e) => {

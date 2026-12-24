@@ -1,70 +1,110 @@
 ---
 import Pagina from "../componentes/Pagina.astro";
+import Elige from "../componentes/Elige.astro";
+import Foto from "../componentes/Foto.astro";
+import Zonas from "../componentes/Zonas.astro";
+import { afinidad, LUCES } from "../motor/afinidad";
 import { dibujar } from "../motor/dibujo";
 import { planta, PLANTAS } from "../motor/plantas";
 import { rutaPlanta } from "../rutas";
 
 const ciudades: [string, number][] = [["Lima", -12.05], ["Arequipa", -16.4], ["Cusco", -13.52], ["Trujillo", -8.11], ["Piura", -5.19], ["Iquitos", -3.75], ["Tacna", -18.01], ["Santiago", -33.45], ["Bogotá", 4.71], ["Ciudad de México", 19.43], ["Madrid", 40.42]];
-const rumbos: [string, number][] = [["N", 0], ["NE", 45], ["E", 90], ["SE", 135], ["S", 180], ["SO", 225], ["O", 270], ["NO", 315]];
-const nombres = ["Norte", "Noreste", "Este", "Sureste", "Sur", "Suroeste", "Oeste", "Noroeste"];
+const rumbos: [string, string, number][] = [["N", "Norte", 0], ["NE", "Noreste", 45], ["E", "Este", 90], ["SE", "Sureste", 135], ["S", "Sur", 180], ["SO", "Suroeste", 225], ["O", "Oeste", 270], ["NO", "Noroeste", 315]];
 const muestra = dibujar(planta("monstera")!, "barro").replace("<svg ", '<svg x="-86" y="118" width="172" height="179" ');
+const DE_CADA_LUZ = ["zamioculca", "calatea", "pilea", "hoya", "echeveria"];
+// Transportador: el centro es el centro de la ventana y el radio, 190.
+const grado = (g: number, r: number) => [300 - Math.cos((g * Math.PI) / 180) * r, 221.6 - Math.sin((g * Math.PI) / 180) * r].map((x) => x.toFixed(1)).join(" ");
 ---
-<Pagina titulo="Luz de ventana | Plantas para la luz que tienes" descripcion="Dinos hacia dónde mira tu ventana y te mostramos qué plantas vivirán bien ahí.">
+<Pagina titulo="Luz de ventana | Plantas para la luz que tienes" descripcion="Tienda de plantas de interior ordenada según el sol que entra por tu ventana.">
   <main>
-    <section class="portada" id="ventana">
-      <div class="lienzo">
-        <svg id="escena" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Corte de un cuarto: el sol entra por la ventana y se ve hasta dónde llega. Puedes arrastrar la planta.">
-          <rect id="cielo" style="fill:#9fd0ee" width="1000" height="470" />
-          <circle id="sol" r="26" fill="#ffc21f" />
-          <rect id="frente" x="26" width="118" fill="#8c7fb8" />
-          <rect y="420" width="300" height="50" fill="#7a6ea6" />
-          <rect id="cuarto" style="fill:#e4ddf6" x="300" y="40" width="700" height="380" />
-          <polygon id="rayo" fill="#ffcf3f" opacity="0.62" />
-          <rect x="300" y="420" width="700" height="50" fill="#6d5fa0" />
-          <path d="M300 0h700v40H300zM286 0h28v138h-28zM286 305h28v165h-28z" fill="#4a3f78" />
-          <path d="M300 138v167" stroke="#fff" stroke-width="5" opacity="0.75" />
-          <rect x="280" y="300" width="50" height="9" fill="#fff" />
+    <section class="portada">
+      <h1>Plantas para la luz que tienes</h1>
+      <ul class="luces">
+        {LUCES.map((x, i) => (
+          <li style={`--e:${i}`}><a href="#plantas" data-luz={i}><b>{x.nombre}</b><small>{PLANTAS.filter((p) => afinidad(p, x.luz).veredicto === "bien").length} plantas</small><span class="marco"><Foto id={DE_CADA_LUZ[i]!} medidas="(max-width: 700px) 60vw, 34vw" pronto /></span></a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="estudio" id="ventana">
+      <div class="controles">
+        <h2>Tu ventana</h2>
+        <Elige rotulo="Ciudad" id="ciudad" opciones={ciudades} />
+        <fieldset class="brujula"><legend>Mira al <span id="mira">este</span></legend><div>
+          <i id="aguja"></i>
+          <i id="sol-rumbo"></i>
+          {rumbos.map(([n, largo, g]) => <label style={`--a:${g}deg`}><input type="radio" name="mira" value={g} aria-label={largo} />{n}</label>)}
+        </div></fieldset>
+        <fieldset class="partes"><legend>Al frente</legend><div>{[["5", "Cielo abierto"], ["25", "Una casa"], ["50", "Un edificio"]].map(([v, n]) => <label><input type="radio" name="tapa" value={v} />{n}</label>)}</div></fieldset>
+        <label class="rango"><span>Distancia a la planta <output id="dist-valor"></output></span><input type="range" id="distancia" min="0.3" max="4" step="0.1" /></label>
+      </div>
+      <div class="plano">
+        <div class="cuarto" id="cuarto3d">
+        <svg id="escena" viewBox="0 0 1000 470" role="img" aria-label="Corte del cuarto con el sol que entra por la ventana">
+          <defs>
+            <linearGradient id="luz" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="1000" y2="0"><stop stop-color="#ffc136" /><stop offset="0.7" stop-color="#ffb81c" stop-opacity="0.62" /><stop offset="1" stop-color="#ffb81c" stop-opacity="0.4" /></linearGradient>
+            <pattern id="pisos" width="24" height="34" patternUnits="userSpaceOnUse" x="26" y="0"><path d="M7 9h10v15H7z" /></pattern>
+            <clipPath id="fuera"><path d="M0-600h286V420H0z" /></clipPath>
+          </defs>
+          <path id="cielo" d="M0-600h1000V420H0z" />
+          <path id="cuarto" d="M300 40h700v380H300z" />
+          <g class="arco" clip-path="url(#fuera)">
+            <path d={`M${grado(0, 190)}A190 190 0 0 1 ${grado(90, 190)}`} />
+            {[0, 15, 30, 45, 60, 75].map((g) => <path d={`M${grado(g, 190)}L${grado(g, g % 30 ? 184 : 179)}`} />)}
+          </g>
+          <path id="visual" />
+          <circle id="sol" r="15" />
+          <g id="frente"><rect class="bloque" x="26" width="118" /><rect class="huecos" x="26" width="118" /></g>
+          <polygon id="rayo" fill="url(#luz)" />
+          <path class="muro" d="M262 26h738v14H314v98h-28V40h-24zM286 305h28v115h-28z" />
+          <path class="piso" d="M0 420h1000v50H0z" />
+          <path class="trazo" d="M297 138v167M303 138v167" />
+          <rect class="alfeizar" x="274" y="301" width="52" height="8" rx="4" />
+          <g class="regla">{[1, 2, 3, 4, 5].map((m) => <text x={314 + m * 128} y="450">{m} m</text>)}</g>
+          <text id="angulo"></text>
           <g id="planta-escena">
-            <path d="M-46 364h92v10h-92zM-36 374h9v46h-9zM27 374h9v46h-9z" fill="#4a3f78" />
+            <path class="mesa" d="M-46 364h92v7h-92zM-38 371v49M38 371v49" />
             <g transform="translate(0 70)"><Fragment set:html={muestra} /></g>
-            <rect x="-90" y="190" width="180" height="230" fill="transparent" />
+            <rect x="-90" y="190" width="180" height="230" fill="transparent" stroke="none" />
           </g>
         </svg>
-        <p id="momento" aria-live="polite"></p>
-      </div>
-      <div class="controles">
-        <h1>Plantas para la luz que tienes</h1>
-        <div class="fila">
-          <label>Ciudad<select id="ciudad">{ciudades.map(([n, l]) => <option value={l}>{n}</option>)}</select></label>
-          <fieldset class="rosa"><legend id="mira">Mira al este</legend><svg id="aguja" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 34V11M14 19l8-8 8 8" /></svg>{rumbos.map(([n, g], i) => <label class={`r${i}`}><input type="radio" name="mira" value={g} aria-label={nombres[i]} /><span>{n}</span></label>)}</fieldset>
         </div>
-        <fieldset class="chips"><legend>Al frente hay</legend>{[["5", "Cielo abierto"], ["25", "Una casa"], ["50", "Un edificio"]].map(([v, n]) => <label><input type="radio" name="tapa" value={v} />{n}</label>)}</fieldset>
-        <label class="rango">Distancia de la planta a la ventana <output id="dist-valor"></output><input type="range" id="distancia" min="0.3" max="4" step="0.1" /></label>
-        <label class="rango">Hora del día<input type="range" id="hora" min="5" max="19" step="0.5" /></label>
+        <div class="reloj">
+          <p id="momento" aria-live="polite"></p>
+          <label><span class="oculto">Hora del día</span><input type="range" id="hora" min="5" max="19" step="0.5" /></label>
+        </div>
       </div>
       <div class="medida">
-        <h2 id="nivel"></h2>
-        <div class="barra-luz" aria-hidden="true"><i id="nivel-barra"></i></div>
-        <p id="horas"></p>
-        <div id="meses" role="group" aria-label="Sol directo por mes">{["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"].map((m) => <button type="button"><i></i>{m}</button>)}</div>
+        <p class="cifra"><b id="puntaje"></b> de 10</p>
+        <h3 id="nivel"></h3>
+        <Zonas />
+        <dl>
+          <div><dt>Sol al día</dt><dd id="horas"></dd></div>
+          <div><dt>Más sol</dt><dd id="pico"></dd></div>
+        </dl>
+        <div id="meses" role="group" aria-label="Sol directo por mes">{["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"].map((m) => <button type="button"><span></span><i></i>{m}</button>)}</div>
+        <p class="chico">Cielo despejado, ventana de 1.6 × 1.3 m</p>
+        <form id="guardar"><input name="nombre" maxlength="24" placeholder="Sala" aria-label="Nombre de esta ventana" autocomplete="off" /><button>Guardar</button></form>
+        <div id="ventanas" role="group" aria-label="Ventanas guardadas"></div>
       </div>
     </section>
 
     <section class="tienda" id="plantas">
-      <h2>Las que vivirán bien ahí</h2>
-      <p id="cuantas" aria-live="polite"></p>
+      <div class="cabeza"><h2>Plantas</h2><p id="cuantas" aria-live="polite"></p><button type="button" id="mi-ventana" hidden>Volver a mi ventana</button></div>
       <form id="filtros">
-        <label class="busca">Buscar<input type="search" name="busca" autocomplete="off" /></label>
-        <label>Tamaño<select name="talla"><option value="">Todos</option><option value="chica">Chica</option><option value="mediana">Mediana</option><option value="grande">Grande</option></select></label>
-        <div class="chips"><label><input type="checkbox" name="mascotas" />Segura para mascotas</label><label><input type="checkbox" name="facil" />Fácil de cuidar</label><label><input type="checkbox" name="todas" />Ver también las que no van</label></div>
+        <label>Buscar<input type="search" name="busca" autocomplete="off" /></label>
+        <Elige rotulo="Ordenar" nombre="orden" opciones={[["Mejor para tu luz", ""], ["Menor precio", "precio"], ["Menos riego", "riego"]]} />
+        <fieldset class="partes"><legend>Tamaño</legend><div>{[["", "Todos"], ["chica", "Chica"], ["mediana", "Mediana"], ["grande", "Grande"]].map(([v, n]) => <label><input type="radio" name="talla" value={v} checked={!v} />{n}</label>)}</div></fieldset>
+        <fieldset class="partes"><legend>Mostrar</legend><div>{[["mascotas", "Segura para mascotas"], ["facil", "Fácil de cuidar"], ["todas", "Las que no van"]].map(([v, n]) => <label><input type="checkbox" name={v} />{n}</label>)}</div></fieldset>
       </form>
       <ul id="catalogo">
         {PLANTAS.map((p) => (
           <li data-id={p.id}>
-            <a href={rutaPlanta(p.id)}><Fragment set:html={dibujar(p)} /><h3>{p.nombre}</h3></a>
-            <p class="rotulo" data-rotulo></p>
-            <p data-razon></p>
-            <div class="pie"><b>S/ {p.precio}</b><button type="button" data-agregar={p.id} aria-label={`Agregar ${p.nombre} al carrito`}>Agregar</button></div>
+            <div class="foto"><a class="marco" href={rutaPlanta(p.id)} tabindex="-1" aria-hidden="true"><Foto id={p.id} medidas="(max-width: 560px) 50vw, 320px" /></a><button type="button" data-agregar={p.id} aria-label={`Agregar ${p.nombre} al carrito`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18" /></svg></button></div>
+            <a class="nombre" href={rutaPlanta(p.id)}><h3>{p.nombre}</h3><b>S/ {p.precio}</b></a>
+            <p class="cientifico">{p.cientifico}</p>
+            <Zonas pide={p.luz} />
+            <p class="veredicto"><b data-rotulo></b> <span data-razon></span></p>
           </li>
         ))}
       </ul>

@@ -11,12 +11,19 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/gabarito": "^5.3.1",
-    "astro": "^7.5.3"
+    "@fontsource-variable/special-gothic": "^5.3.1",
+    "astro": "^7.5.3",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.188.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   }
 }

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { afinidad } from "../src/motor/afinidad";
+import { afinidad, LUCES, nombreDeLuz } from "../src/motor/afinidad";
 import { agregar, cambiar, leerCarrito, resumen, totales, type Linea } from "../src/motor/carrito";
 import { dibujar } from "../src/motor/dibujo";
 import { planta, PLANTAS } from "../src/motor/plantas";
-import { cielo, horasPorMes, leDaElSol, medir, perfil, sol, type Lugar } from "../src/motor/sol";
+import { cadaCuanto, calendario, fechasDeRiego } from "../src/motor/riego";
+import { guardarVentana, leerVentanas, lugarValido, MAX_VENTANAS } from "../src/motor/ventanas";
+import { BROTES, EN_FLOR, etapa, vida } from "../src/motor/crecimiento";
+import { cielo, haciaElSol, horasPorMes, leDaElSol, medir, perfil, sol, type Lugar } from "../src/motor/sol";
 
 const LIMA = -12.05;
 const JUNIO = 172;
@@ -62,6 +65,17 @@ describe("recomendación", () => {
   it("no manda una echeveria al fondo del cuarto ni una calatea al sol", () => {
     expect(afinidad(planta("echeveria")!, medir(lugar({ distancia: 3.5, tapa: 45 }))).veredicto).toBe("no");
     expect(afinidad(planta("calatea")!, { nivel: 9, horas: 4, pico: 6, meses: [] }).razon).toMatch(/Se quemaría/);
+    // Mucha claridad sin sol directo no le basta a una suculenta, pero sí a una monstera.
+    const claridad = { nivel: 7.3, horas: 0.2, pico: 0.3, meses: [] };
+    expect(afinidad(planta("echeveria")!, claridad)).toMatchObject({ veredicto: "justo", razon: "Pide sol directo." });
+    expect(afinidad(planta("monstera")!, claridad).veredicto).toBe("bien");
+  });
+  it("cada tipo de luz lleva su nombre y tiene plantas que van bien", () => {
+    for (const { nombre, luz } of LUCES) {
+      expect(nombreDeLuz(luz.nivel)).toBe(nombre);
+      expect(PLANTAS.filter((p) => afinidad(p, luz).veredicto === "bien").length, nombre).toBeGreaterThanOrEqual(3);
+    }
+    expect([nombreDeLuz(0), nombreDeLuz(10)]).toEqual(["Poca luz", "Luz intensa"]);
   });
   it("siempre hay algo que ofrecer en un sitio normal", () => {
     for (const mira of [0, 90, 180, 270]) for (const tapa of [5, 25, 50]) for (const distancia of [0.5, 1.5, 3]) {
@@ -98,4 +112,70 @@ it("cada planta tiene su dibujo, y siempre el mismo", () => {
   expect(new Set(d).size).toBe(PLANTAS.length);
   expect(d).toEqual(PLANTAS.map((p) => dibujar(p)));
   expect(d.join("")).not.toMatch(/NaN|undefined/);
+});
+
+describe("riego", () => {
+  const p = planta("potus")!; // 7 días en verano, 12 en invierno
+  it("riega más seguido en verano, y el verano depende del hemisferio", () => {
+    expect([cadaCuanto(p, 0, -33), cadaCuanto(p, 6, -33)]).toEqual([7, 12]);
+    expect([cadaCuanto(p, 0, 40), cadaCuanto(p, 6, 40)]).toEqual([12, 7]);
+    expect(new Set(Array.from({ length: 12 }, (_, m) => cadaCuanto(p, m, 0))).size).toBe(1);
+  });
+  it("las fechas empiezan mañana y respetan el intervalo de cada mes", () => {
+    const f = fechasDeRiego(p, new Date(2026, 0, 31), -33);
+    expect(f[0]!.toISOString().slice(0, 10)).toBe("2026-02-01");
+    for (let i = 1; i < f.length; i++) expect((f[i]!.getTime() - f[i - 1]!.getTime()) / 86400e3).toBe(cadaCuanto(p, f[i - 1]!.getUTCMonth(), -33));
+  });
+  it("el calendario cumple el formato: líneas de hasta 75 bytes y comas escapadas", () => {
+    const t = calendario(PLANTAS, new Date(2026, 5, 1), -12);
+    expect(t.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
+    expect(t.match(/BEGIN:VEVENT/g)!.length).toBe(t.match(/END:VEVENT/g)!.length);
+    expect(t.replace(/\r\n /g, "")).not.toMatch(/DESCRIPTION:.*[^\\],/);
+  });
+});
+
+describe("ventanas guardadas", () => {
+  const base = { latitud: -12.05, mira: 90, tapa: 5, distancia: 1 };
+  it("descarta lo imposible y lo alterado", () => {
+    expect(lugarValido({ latitud: 900, mira: 17, tapa: "5", distancia: null }, base)).toEqual(base);
+    expect(leerVentanas("{no es json", base)).toEqual([]);
+    expect(leerVentanas(JSON.stringify([null, 3, { nombre: 5 }, { nombre: "Sala", lugar: { mira: 180 } }]), base)).toEqual([{ nombre: "Sala", lugar: { ...base, mira: 180 } }]);
+  });
+  it("actualiza la que ya existe y no pasa del máximo", () => {
+    let l = guardarVentana([], "Sala", base);
+    l = guardarVentana(l, "sala ", { ...base, mira: 180 });
+    expect(l).toEqual([{ nombre: "sala", lugar: { ...base, mira: 180 } }]);
+    for (let i = 0; i < 9; i++) l = guardarVentana(l, `V${i}`, base);
+    expect(l).toHaveLength(MAX_VENTANAS);
+  });
+});
+
+describe("cuarto en 3D", () => {
+  it("el sol de la escena entra con el mismo ángulo que calcula el motor", () => {
+    for (const mira of [0, 90, 225]) for (let h = 6; h < 18; h += 0.5) {
+      const p = sol(LIMA, DICIEMBRE, h);
+      const a = perfil(p, { mira, tapa: 0 });
+      const [x, y, z] = haciaElSol(p, mira);
+      expect(Math.hypot(x, y, z)).toBeCloseTo(1, 6);
+      if (a !== null) expect((Math.atan(y / -x) * 180) / Math.PI).toBeCloseTo(a, 6);
+    }
+  });
+  it("con más luz hay más hojas y más brotes; sin sol no hay flores ni frutos", () => {
+    const poca = vida({ nivel: 2, horas: 0 });
+    const media = vida({ nivel: 6, horas: 0.8 });
+    const mucha = vida({ nivel: 8.3, horas: 3.1 });
+    expect(poca).toMatchObject({ brotes: 0, frutos: false });
+    expect(media.frutos).toBe(false);
+    expect(media.brotes).toBeGreaterThan(0);
+    expect(mucha).toMatchObject({ brotes: BROTES, frutos: true });
+    expect(poca.hojas).toBeLessThan(media.hojas);
+    expect(poca.caida).toBeGreaterThan(mucha.caida);
+  });
+  it("un brote pasa de flor a limón verde y luego madura", () => {
+    expect(etapa(EN_FLOR)).toMatchObject({ flor: 1, fruto: 0 });
+    expect(etapa(0.6).flor).toBe(0);
+    expect(etapa(0.6).fruto).toBeGreaterThan(0.3);
+    expect(etapa(0.6).madurez).toBe(0);
+    expect(etapa(1)).toEqual({ flor: 0, fruto: 1, madurez: 1 });
+  });
 });

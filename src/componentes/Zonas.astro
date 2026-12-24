@@ -1,0 +1,6 @@
+---
+// Escala de diez tonos, de la sombra al sol. Los que pide la planta van altos; el de tu luz, en amarillo.
+interface Props { pide?: [number, number] }
+const { pide } = Astro.props;
+---
+<div class:list={["zonas", { de: pide }]} data-escala role={pide && "img"} aria-hidden={!pide}>{Array.from({ length: 10 }, (_, i) => <i style={`--n:${i}`} class:list={{ pide: pide && i + 0.5 > pide[0] && i + 0.5 < pide[1] }}></i>)}</div>

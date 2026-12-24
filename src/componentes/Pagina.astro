@@ -1,5 +1,5 @@
 ---
-import "@fontsource-variable/gabarito";
+import "@fontsource-variable/special-gothic/wdth.css";
 import "../estilos.css";
 import { ruta } from "../rutas";
 interface Props { titulo: string; descripcion: string }
@@ -10,20 +10,23 @@ const { titulo, descripcion } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#d8d0ee" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content={descripcion} />
     <link rel="icon" type="image/svg+xml" href={ruta("icono.svg")} />
     <title>{titulo}</title>
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />}
   </head>
   <body>
     <header class="barra">
       <a href={ruta()} class="marca">Luz de ventana</a>
+      <nav aria-label="Secciones"><a href={`${ruta()}#ventana`}>Tu ventana</a><a href={`${ruta()}#plantas`}>Plantas</a></nav>
       <button type="button" data-abrir-carrito>Carrito <b data-cuenta>0</b></button>
     </header>
     <slot />
     <footer>
-      <p>Tienda de muestra hecha por Edward Pittman. Los precios son inventados y no se cobra nada.</p>
-      <p>Las horas de sol se calculan con la posición del sol y las medidas de una ventana común; un vidrio oscuro, una cortina o un cielo nublado las bajan.</p>
+      <p class="marca">Luz de ventana</p>
+      <p>Tienda de muestra, hecha por Edward Pittman</p>
     </footer>
     <dialog id="carrito" aria-labelledby="titulo-carrito">
       <div class="cajon">

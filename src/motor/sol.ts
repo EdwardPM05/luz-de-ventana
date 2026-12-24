@@ -40,6 +40,13 @@ export function perfil(p: Posicion, l: Pick<Lugar, "mira" | "tapa">): number | n
   return Math.atan(Math.tan(p.altura * G) / Math.cos(g)) / G;
 }
 
+/** Hacia dónde está el sol en el cuarto: x entra desde la ventana, y sube, z viene hacia quien mira. */
+export function haciaElSol(p: Posicion, mira: number): [number, number, number] {
+  const g = giro(p.azimut, mira) * G;
+  const c = Math.cos(p.altura * G);
+  return [-c * Math.cos(g), Math.sin(p.altura * G), -c * Math.sin(g)];
+}
+
 /** ¿Un rayo que sale de la planta en esa dirección pasa por la ventana? */
 function pasa(altura: number, desvio: number, distancia: number): boolean {
   const c = Math.cos(desvio);

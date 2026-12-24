@@ -1,0 +1,146 @@
+{
+ "sansevieria": {
+  "autor": "Mokkie",
+  "licencia": "CC BY-SA 3.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Snake_Plant_(Sansevieria_trifasciata_%27Laurentii%27).jpg",
+  "w": 432,
+  "h": 540
+ },
+ "potus": {
+  "autor": "Mokkie",
+  "licencia": "CC BY-SA 3.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Money_Plant_(Epipremnum_aureum)_4.jpg",
+  "w": 619,
+  "h": 774
+ },
+ "zamioculca": {
+  "autor": "User:WeFt",
+  "licencia": "CC BY-SA 3.0",
+  "lic_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Zamioculcas_zamiifolia_1.jpg",
+  "w": 800,
+  "h": 1000
+ },
+ "aglaonema": {
+  "autor": "Kurt Stüber [1]",
+  "licencia": "CC BY-SA 3.0",
+  "lic_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Aglaonema_commutatum2.jpg",
+  "w": 384,
+  "h": 480
+ },
+ "espatifilo": {
+  "autor": "JJ Harrison (https://www.jjharrison.com.au/)",
+  "licencia": "CC BY-SA 3.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Spathiphyllum_cochlearispathum_RTBG.jpg",
+  "w": 734,
+  "h": 918
+ },
+ "calatea": {
+  "autor": "Fregisseur",
+  "licencia": "CC BY-SA 4.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Calathea_orbifolia_2.jpg",
+  "w": 800,
+  "h": 1000
+ },
+ "helecho": {
+  "autor": "Homer Edward Price",
+  "licencia": "CC BY 2.0",
+  "lic_url": "https://creativecommons.org/licenses/by/2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Boston_Fern_(2873392811).png",
+  "w": 482,
+  "h": 602
+ },
+ "monstera": {
+  "autor": "Raul654",
+  "licencia": "CC BY-SA 3.0",
+  "lic_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Monstera_deliciosa2.jpg",
+  "w": 800,
+  "h": 1000
+ },
+ "cinta": {
+  "autor": "Hierbabuena_0611.JPG: Dtarazona derivative work: Peter coxhe",
+  "licencia": "Public domain",
+  "lic_url": "",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Hierbabuena_0611_Revised.jpg",
+  "w": 592,
+  "h": 740
+ },
+ "peperomia": {
+  "autor": "Jerzy Opioła",
+  "licencia": "CC BY-SA 4.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Peperomia_obtusifolia_3-OB9.jpg",
+  "w": 800,
+  "h": 1000
+ },
+ "pilea": {
+  "autor": "Husky",
+  "licencia": "CC0",
+  "lic_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Pilea_peperomioides_Chinese_money_plant.jpg",
+  "w": 800,
+  "h": 1000
+ },
+ "areca": {
+  "autor": "Ping an Chang",
+  "licencia": "CC BY-SA 4.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:%E6%95%A3%E5%B0%BE%E8%91%B5Dypsis_lutescens_20210511145013_05.jpg",
+  "w": 800,
+  "h": 1000
+ },
+ "hoya": {
+  "autor": "Yvan leduc",
+  "licencia": "CC BY-SA 3.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:NKN-2007-06-13_114250_Hoya_Carnosa_(Yvan_Leduc_author_for_Wikipedia).jpg",
+  "w": 510,
+  "h": 638
+ },
+ "gomero": {
+  "autor": "B.navez",
+  "licencia": "CC BY-SA 3.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Ficus_elastica_leaves_02.JPG",
+  "w": 576,
+  "h": 720
+ },
+ "lyrata": {
+  "autor": "Forest & Kim Starr",
+  "licencia": "CC BY 3.0",
+  "lic_url": "https://creativecommons.org/licenses/by/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Starr_031108-0130_Ficus_lyrata.jpg",
+  "w": 576,
+  "h": 720
+ },
+ "aloe": {
+  "autor": "Collage by en:User:MidgleyDJ, original images from Wikimedia",
+  "licencia": "CC BY-SA 3.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Aloe_vera_flower_inset.png",
+  "w": 576,
+  "h": 720
+ },
+ "jade": {
+  "autor": "author is sannse.",
+  "licencia": "CC BY-SA 3.0",
+  "lic_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Crassula_ovata_700.jpg",
+  "w": 700,
+  "h": 875
+ },
+ "echeveria": {
+  "autor": "EriaWei",
+  "licencia": "CC BY-SA 4.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Echeveria_elegans_-_1.png",
+  "w": 768,
+  "h": 960
+ }
+}

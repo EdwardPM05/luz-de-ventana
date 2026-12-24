@@ -1,65 +1,98 @@
 ---
 import Pagina from "../../componentes/Pagina.astro";
-import { dibujar } from "../../motor/dibujo";
+import Foto from "../../componentes/Foto.astro";
+import fotos from "../../datos/fotos.json";
 import { MACETAS, PLANTAS, type Planta } from "../../motor/plantas";
 import { ruta, rutaPlanta } from "../../rutas";
 
 export const getStaticPaths = () => PLANTAS.map((p) => ({ params: { id: p.id }, props: { p } }));
 interface Props { p: Planta }
 const { p } = Astro.props;
+const f = (fotos as Record<string, { autor: string; licencia: string; lic_url: string; pagina: string }>)[p.id];
 const luz = p.luz[0] >= 6 ? "Junto a una ventana con sol" : p.luz[0] >= 4 ? "Cerca de una ventana clara" : p.luz[0] >= 2.5 ? "A unos pasos de la ventana" : "Hasta en un rincón con poca luz";
-const parecidas = PLANTAS.filter((x) => x.id !== p.id).map((x) => ({ x, d: Math.abs(x.luz[0] - p.luz[0]) + Math.abs(x.luz[1] - p.luz[1]) + (x.mascotas === p.mascotas ? 0 : 1) })).sort((a, b) => a.d - b.d).slice(0, 3).map((x) => x.x);
+const parecidas = PLANTAS.filter((x) => x.id !== p.id).map((x) => ({ x, d: Math.abs(x.luz[0] - p.luz[0]) + Math.abs(x.luz[1] - p.luz[1]) + (x.mascotas === p.mascotas ? 0 : 1) })).sort((a, b) => a.d - b.d).slice(0, 4).map((x) => x.x);
 ---
 <Pagina titulo={`${p.nombre} | Luz de ventana`} descripcion={p.texto}>
   <main class="ficha" data-planta={p.id}>
-    <a class="volver" href={`${ruta()}#plantas`}>Todas las plantas</a>
-    <div class="dibujos">{MACETAS.map((m, i) => <div data-maceta={m.id} hidden={i !== 1}><Fragment set:html={dibujar(p, m.id)} /></div>)}</div>
+    <nav class="ruta" aria-label="Ruta"><a href={`${ruta()}#plantas`}>Plantas</a><span aria-hidden="true">/</span><span>{p.nombre}</span></nav>
+    <div class="vista">
+      <figure><Foto id={p.id} medidas="(max-width: 920px) 94vw, 46vw" pronto />{f && <figcaption>Foto: <a href={f.pagina} rel="noreferrer">{f.autor}</a>, {f.lic_url ? <a href={f.lic_url} rel="noreferrer">{f.licencia}</a> : f.licencia}</figcaption>}</figure>
+    </div>
     <div class="datos">
-      <h1>{p.nombre}</h1>
-      <p class="cientifico">{p.cientifico}</p>
-      <p>{p.texto}</p>
-      <p id="aqui" class="aqui" hidden></p>
-      <fieldset class="macetas"><legend>Maceta</legend>{MACETAS.map((m, i) => <label><input type="radio" name="maceta" value={m.id} checked={i === 1} data-precio={m.precio} /><i style={`background:${m.color}`}></i>{m.nombre}<small>{m.precio ? `+ S/ ${m.precio}` : "Incluida"}</small></label>)}</fieldset>
-      <div class="compra"><strong id="precio" data-base={p.precio}>S/ {p.precio + MACETAS[1].precio}</strong><button type="button" class="fuerte" id="comprar">Agregar al carrito</button></div>
+      <header><h1>{p.nombre}</h1><p class="cientifico">{p.cientifico}</p></header>
+      <p class="texto">{p.texto}</p>
+      <p id="aqui" class="veredicto" hidden><b></b> <span></span></p>
+      <fieldset class="macetas"><legend>Maceta</legend>{MACETAS.map((m, i) => <label><input type="radio" name="maceta" value={m.id} checked={i === 1} data-precio={m.precio} /><svg viewBox="0 0 48 44" aria-hidden="true" style={`color:${m.color}`}><path d="M4 3h40v9H4zM7 14h34l-4 25q-.6 3-3.6 3H14.6q-3 0-3.6-3z" /></svg>{m.nombre}<small>{m.precio ? `+ S/ ${m.precio}` : "Incluida"}</small></label>)}</fieldset>
+      <button type="button" class="fuerte" id="comprar">Agregar al carrito<strong id="precio" data-base={p.precio}>S/ {p.precio + MACETAS[1].precio}</strong></button>
       <dl>
         <div><dt>Dónde ponerla</dt><dd>{luz}</dd></div>
         <div><dt>Sol directo</dt><dd>{p.sol ? `Aguanta hasta ${p.sol} h al día` : "No lo tolera"}</dd></div>
-        <div><dt>Riego en verano</dt><dd>Cada {p.riego[0]} días</dd></div>
-        <div><dt>Riego en invierno</dt><dd>Cada {p.riego[1]} días</dd></div>
         <div><dt>Perros y gatos</dt><dd>{p.mascotas ? "Segura" : "Tóxica si la muerden"}</dd></div>
         <div><dt>Tamaño</dt><dd class="talla">{p.talla}</dd></div>
+        <div><dt>Cuidado</dt><dd>{p.ojo}</dd></div>
       </dl>
-      <p class="ojo"><b>Ojo:</b> {p.ojo}</p>
+
+      <section class="riego">
+        <h2>Riego</h2>
+        <p id="riego-texto">Cada {p.riego[0]} días en verano, cada {p.riego[1]} en invierno</p>
+        <ol id="riego-meses" aria-hidden="true">{["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"].map((m) => <li><span></span><i></i>{m}</li>)}</ol>
+        <button type="button" id="recordar">Descargar calendario de riego</button>
+      </section>
     </div>
-    <section class="parecidas"><h2>Piden una luz parecida</h2><ul>{parecidas.map((x) => <li><a href={rutaPlanta(x.id)}><Fragment set:html={dibujar(x)} /><h3>{x.nombre}</h3></a><b>S/ {x.precio}</b></li>)}</ul></section>
+    <section class="parecidas"><h2>Con luz parecida</h2><ul>{parecidas.map((x) => <li><a href={rutaPlanta(x.id)}><span class="marco"><Foto id={x.id} medidas="(max-width: 560px) 30vw, 400px" /></span><span class="nombre"><h3>{x.nombre}</h3><b>S/ {x.precio}</b></span></a></li>)}</ul></section>
   </main>
   <script>
-    import { afinidad } from "../../motor/afinidad";
+    import { afinidad, ROTULO } from "../../motor/afinidad";
     import { planta, type MacetaId } from "../../motor/plantas";
-    import { medir } from "../../motor/sol";
-    import { alCarrito } from "../../cliente/carrito";
+    import { cadaCuanto, calendario } from "../../motor/riego";
+    import { medir, type Lugar } from "../../motor/sol";
+    import { lugarValido } from "../../motor/ventanas";
+    import { alCarrito, avisar } from "../../cliente/carrito";
     const id = document.querySelector<HTMLElement>("[data-planta]")!.dataset.planta!;
     const elegida = () => document.querySelector<HTMLInputElement>('[name="maceta"]:checked')!;
     const precio = document.querySelector<HTMLElement>("#precio")!;
     const poner = () => {
       const m = elegida();
-      document.querySelectorAll<HTMLElement>("[data-maceta]").forEach((d) => (d.hidden = d.dataset.maceta !== m.value));
       precio.textContent = `S/ ${Number(precio.dataset.base) + Number(m.dataset.precio)}`;
     };
     document.querySelector(".macetas")!.addEventListener("change", poner);
     document.querySelector("#comprar")!.addEventListener("click", () => alCarrito(id, elegida().value as MacetaId));
     poner();
+    let latitud = -12.05;
     try {
-      const l = JSON.parse(localStorage.getItem("luz-de-ventana:lugar") ?? "null");
-      if (l) {
+      const g = JSON.parse(localStorage.getItem("luz-de-ventana:lugar") ?? "null");
+      if (g) {
+        const l: Lugar = lugarValido(g, { latitud, mira: 90, tapa: 5, distancia: 1 });
+        latitud = l.latitud;
         const a = afinidad(planta(id)!, medir(l));
         const p = document.querySelector<HTMLElement>("#aqui")!;
-        p.textContent = `En tu ventana: ${a.razon.charAt(0).toLowerCase()}${a.razon.slice(1)}`;
+        p.querySelector("b")!.textContent = `${ROTULO[a.veredicto]} en tu ventana`;
+        p.querySelector("span")!.textContent = a.razon;
         p.dataset.veredicto = a.veredicto;
         p.hidden = false;
       }
     } catch {
       /* sin ventana guardada no hay consejo */
     }
+
+    // Riego: mientras más alta la gota, más seguido.
+    const yo = planta(id)!;
+    const dias = Array.from({ length: 12 }, (_, m) => cadaCuanto(yo, m, latitud));
+    const menos = Math.min(...dias);
+    const mes = new Date().getMonth();
+    [...document.querySelectorAll<HTMLElement>("#riego-meses li")].forEach((li, m) => {
+      li.querySelector("span")!.textContent = String(dias[m]);
+      li.querySelector("i")!.style.setProperty("--v", String(menos / dias[m]!));
+      li.classList.toggle("hoy", m === mes);
+    });
+    document.querySelector("#riego-texto")!.textContent = `Este mes, cada ${dias[mes]} días`;
+    document.querySelector("#recordar")!.addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([calendario([yo], new Date(), latitud)], { type: "text/calendar" }));
+      a.download = `regar-${id}.ics`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      avisar("Riegos de seis meses descargados");
+    });
   </script>
 </Pagina>

@@ -1,0 +1,11 @@
+---
+interface Props { rotulo: string; opciones: [string, string | number][]; id?: string; nombre?: string }
+const { rotulo, opciones, id, nombre } = Astro.props;
+const n = id ?? nombre;
+---
+<div class="elige" data-elige>
+  <span id={`${n}-rotulo`}>{rotulo}</span>
+  <button type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls={`${n}-lista`} aria-labelledby={`${n}-rotulo ${n}-texto`}><span id={`${n}-texto`}>{opciones[0]![0]}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8 8 8-8" /></svg></button>
+  <ul role="listbox" id={`${n}-lista`} aria-labelledby={`${n}-rotulo`} hidden>{opciones.map(([texto, valor], i) => <li role="option" id={`${n}-${i}`} data-valor={valor} aria-selected={i === 0 ? "true" : "false"}>{texto}</li>)}</ul>
+  <input type="hidden" id={id} name={nombre} value={opciones[0]![1]} />
+</div>
