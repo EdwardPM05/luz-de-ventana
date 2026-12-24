@@ -1,0 +1,39 @@
+---
+import "@fontsource-variable/gabarito";
+import "../estilos.css";
+import { ruta } from "../rutas";
+interface Props { titulo: string; descripcion: string }
+const { titulo, descripcion } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d8d0ee" />
+    <meta name="description" content={descripcion} />
+    <link rel="icon" type="image/svg+xml" href={ruta("icono.svg")} />
+    <title>{titulo}</title>
+  </head>
+  <body>
+    <header class="barra">
+      <a href={ruta()} class="marca">Luz de ventana</a>
+      <button type="button" data-abrir-carrito>Carrito <b data-cuenta>0</b></button>
+    </header>
+    <slot />
+    <footer>
+      <p>Tienda de muestra hecha por Edward Pittman. Los precios son inventados y no se cobra nada.</p>
+      <p>Las horas de sol se calculan con la posición del sol y las medidas de una ventana común; un vidrio oscuro, una cortina o un cielo nublado las bajan.</p>
+    </footer>
+    <dialog id="carrito" aria-labelledby="titulo-carrito">
+      <div class="cajon">
+        <header><h2 id="titulo-carrito">Tu carrito</h2><button type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></header>
+        <div data-lineas></div>
+      </div>
+    </dialog>
+    <div role="status" class="aviso"></div>
+    <script>
+      import "../cliente/carrito";
+    </script>
+  </body>
+</html>

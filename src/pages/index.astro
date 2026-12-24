@@ -1,0 +1,76 @@
+---
+import Pagina from "../componentes/Pagina.astro";
+import { dibujar } from "../motor/dibujo";
+import { planta, PLANTAS } from "../motor/plantas";
+import { rutaPlanta } from "../rutas";
+
+const ciudades: [string, number][] = [["Lima", -12.05], ["Arequipa", -16.4], ["Cusco", -13.52], ["Trujillo", -8.11], ["Piura", -5.19], ["Iquitos", -3.75], ["Tacna", -18.01], ["Santiago", -33.45], ["Bogotá", 4.71], ["Ciudad de México", 19.43], ["Madrid", 40.42]];
+const rumbos: [string, number][] = [["N", 0], ["NE", 45], ["E", 90], ["SE", 135], ["S", 180], ["SO", 225], ["O", 270], ["NO", 315]];
+const nombres = ["Norte", "Noreste", "Este", "Sureste", "Sur", "Suroeste", "Oeste", "Noroeste"];
+const muestra = dibujar(planta("monstera")!, "barro").replace("<svg ", '<svg x="-86" y="118" width="172" height="179" ');
+---
+<Pagina titulo="Luz de ventana | Plantas para la luz que tienes" descripcion="Dinos hacia dónde mira tu ventana y te mostramos qué plantas vivirán bien ahí.">
+  <main>
+    <section class="portada" id="ventana">
+      <div class="lienzo">
+        <svg id="escena" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Corte de un cuarto: el sol entra por la ventana y se ve hasta dónde llega. Puedes arrastrar la planta.">
+          <rect id="cielo" style="fill:#9fd0ee" width="1000" height="470" />
+          <circle id="sol" r="26" fill="#ffc21f" />
+          <rect id="frente" x="26" width="118" fill="#8c7fb8" />
+          <rect y="420" width="300" height="50" fill="#7a6ea6" />
+          <rect id="cuarto" style="fill:#e4ddf6" x="300" y="40" width="700" height="380" />
+          <polygon id="rayo" fill="#ffcf3f" opacity="0.62" />
+          <rect x="300" y="420" width="700" height="50" fill="#6d5fa0" />
+          <path d="M300 0h700v40H300zM286 0h28v138h-28zM286 305h28v165h-28z" fill="#4a3f78" />
+          <path d="M300 138v167" stroke="#fff" stroke-width="5" opacity="0.75" />
+          <rect x="280" y="300" width="50" height="9" fill="#fff" />
+          <g id="planta-escena">
+            <path d="M-46 364h92v10h-92zM-36 374h9v46h-9zM27 374h9v46h-9z" fill="#4a3f78" />
+            <g transform="translate(0 70)"><Fragment set:html={muestra} /></g>
+            <rect x="-90" y="190" width="180" height="230" fill="transparent" />
+          </g>
+        </svg>
+        <p id="momento" aria-live="polite"></p>
+      </div>
+      <div class="controles">
+        <h1>Plantas para la luz que tienes</h1>
+        <div class="fila">
+          <label>Ciudad<select id="ciudad">{ciudades.map(([n, l]) => <option value={l}>{n}</option>)}</select></label>
+          <fieldset class="rosa"><legend id="mira">Mira al este</legend><svg id="aguja" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 34V11M14 19l8-8 8 8" /></svg>{rumbos.map(([n, g], i) => <label class={`r${i}`}><input type="radio" name="mira" value={g} aria-label={nombres[i]} /><span>{n}</span></label>)}</fieldset>
+        </div>
+        <fieldset class="chips"><legend>Al frente hay</legend>{[["5", "Cielo abierto"], ["25", "Una casa"], ["50", "Un edificio"]].map(([v, n]) => <label><input type="radio" name="tapa" value={v} />{n}</label>)}</fieldset>
+        <label class="rango">Distancia de la planta a la ventana <output id="dist-valor"></output><input type="range" id="distancia" min="0.3" max="4" step="0.1" /></label>
+        <label class="rango">Hora del día<input type="range" id="hora" min="5" max="19" step="0.5" /></label>
+      </div>
+      <div class="medida">
+        <h2 id="nivel"></h2>
+        <div class="barra-luz" aria-hidden="true"><i id="nivel-barra"></i></div>
+        <p id="horas"></p>
+        <div id="meses" role="group" aria-label="Sol directo por mes">{["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"].map((m) => <button type="button"><i></i>{m}</button>)}</div>
+      </div>
+    </section>
+
+    <section class="tienda" id="plantas">
+      <h2>Las que vivirán bien ahí</h2>
+      <p id="cuantas" aria-live="polite"></p>
+      <form id="filtros">
+        <label class="busca">Buscar<input type="search" name="busca" autocomplete="off" /></label>
+        <label>Tamaño<select name="talla"><option value="">Todos</option><option value="chica">Chica</option><option value="mediana">Mediana</option><option value="grande">Grande</option></select></label>
+        <div class="chips"><label><input type="checkbox" name="mascotas" />Segura para mascotas</label><label><input type="checkbox" name="facil" />Fácil de cuidar</label><label><input type="checkbox" name="todas" />Ver también las que no van</label></div>
+      </form>
+      <ul id="catalogo">
+        {PLANTAS.map((p) => (
+          <li data-id={p.id}>
+            <a href={rutaPlanta(p.id)}><Fragment set:html={dibujar(p)} /><h3>{p.nombre}</h3></a>
+            <p class="rotulo" data-rotulo></p>
+            <p data-razon></p>
+            <div class="pie"><b>S/ {p.precio}</b><button type="button" data-agregar={p.id} aria-label={`Agregar ${p.nombre} al carrito`}>Agregar</button></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+  <script>
+    import "../cliente/ventana";
+  </script>
+</Pagina>

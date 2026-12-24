@@ -1,0 +1,65 @@
+---
+import Pagina from "../../componentes/Pagina.astro";
+import { dibujar } from "../../motor/dibujo";
+import { MACETAS, PLANTAS, type Planta } from "../../motor/plantas";
+import { ruta, rutaPlanta } from "../../rutas";
+
+export const getStaticPaths = () => PLANTAS.map((p) => ({ params: { id: p.id }, props: { p } }));
+interface Props { p: Planta }
+const { p } = Astro.props;
+const luz = p.luz[0] >= 6 ? "Junto a una ventana con sol" : p.luz[0] >= 4 ? "Cerca de una ventana clara" : p.luz[0] >= 2.5 ? "A unos pasos de la ventana" : "Hasta en un rincón con poca luz";
+const parecidas = PLANTAS.filter((x) => x.id !== p.id).map((x) => ({ x, d: Math.abs(x.luz[0] - p.luz[0]) + Math.abs(x.luz[1] - p.luz[1]) + (x.mascotas === p.mascotas ? 0 : 1) })).sort((a, b) => a.d - b.d).slice(0, 3).map((x) => x.x);
+---
+<Pagina titulo={`${p.nombre} | Luz de ventana`} descripcion={p.texto}>
+  <main class="ficha" data-planta={p.id}>
+    <a class="volver" href={`${ruta()}#plantas`}>Todas las plantas</a>
+    <div class="dibujos">{MACETAS.map((m, i) => <div data-maceta={m.id} hidden={i !== 1}><Fragment set:html={dibujar(p, m.id)} /></div>)}</div>
+    <div class="datos">
+      <h1>{p.nombre}</h1>
+      <p class="cientifico">{p.cientifico}</p>
+      <p>{p.texto}</p>
+      <p id="aqui" class="aqui" hidden></p>
+      <fieldset class="macetas"><legend>Maceta</legend>{MACETAS.map((m, i) => <label><input type="radio" name="maceta" value={m.id} checked={i === 1} data-precio={m.precio} /><i style={`background:${m.color}`}></i>{m.nombre}<small>{m.precio ? `+ S/ ${m.precio}` : "Incluida"}</small></label>)}</fieldset>
+      <div class="compra"><strong id="precio" data-base={p.precio}>S/ {p.precio + MACETAS[1].precio}</strong><button type="button" class="fuerte" id="comprar">Agregar al carrito</button></div>
+      <dl>
+        <div><dt>Dónde ponerla</dt><dd>{luz}</dd></div>
+        <div><dt>Sol directo</dt><dd>{p.sol ? `Aguanta hasta ${p.sol} h al día` : "No lo tolera"}</dd></div>
+        <div><dt>Riego en verano</dt><dd>Cada {p.riego[0]} días</dd></div>
+        <div><dt>Riego en invierno</dt><dd>Cada {p.riego[1]} días</dd></div>
+        <div><dt>Perros y gatos</dt><dd>{p.mascotas ? "Segura" : "Tóxica si la muerden"}</dd></div>
+        <div><dt>Tamaño</dt><dd class="talla">{p.talla}</dd></div>
+      </dl>
+      <p class="ojo"><b>Ojo:</b> {p.ojo}</p>
+    </div>
+    <section class="parecidas"><h2>Piden una luz parecida</h2><ul>{parecidas.map((x) => <li><a href={rutaPlanta(x.id)}><Fragment set:html={dibujar(x)} /><h3>{x.nombre}</h3></a><b>S/ {x.precio}</b></li>)}</ul></section>
+  </main>
+  <script>
+    import { afinidad } from "../../motor/afinidad";
+    import { planta, type MacetaId } from "../../motor/plantas";
+    import { medir } from "../../motor/sol";
+    import { alCarrito } from "../../cliente/carrito";
+    const id = document.querySelector<HTMLElement>("[data-planta]")!.dataset.planta!;
+    const elegida = () => document.querySelector<HTMLInputElement>('[name="maceta"]:checked')!;
+    const precio = document.querySelector<HTMLElement>("#precio")!;
+    const poner = () => {
+      const m = elegida();
+      document.querySelectorAll<HTMLElement>("[data-maceta]").forEach((d) => (d.hidden = d.dataset.maceta !== m.value));
+      precio.textContent = `S/ ${Number(precio.dataset.base) + Number(m.dataset.precio)}`;
+    };
+    document.querySelector(".macetas")!.addEventListener("change", poner);
+    document.querySelector("#comprar")!.addEventListener("click", () => alCarrito(id, elegida().value as MacetaId));
+    poner();
+    try {
+      const l = JSON.parse(localStorage.getItem("luz-de-ventana:lugar") ?? "null");
+      if (l) {
+        const a = afinidad(planta(id)!, medir(l));
+        const p = document.querySelector<HTMLElement>("#aqui")!;
+        p.textContent = `En tu ventana: ${a.razon.charAt(0).toLowerCase()}${a.razon.slice(1)}`;
+        p.dataset.veredicto = a.veredicto;
+        p.hidden = false;
+      }
+    } catch {
+      /* sin ventana guardada no hay consejo */
+    }
+  </script>
+</Pagina>
